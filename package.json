@@ -1,0 +1,12 @@
+{
+  "name": "orbit-loom",
+  "version": "0.1.0",
+  "description": "A gravity toy: fling planets around stars and watch their orbits weave light.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "serve": "python -m http.server 8080 --directory docs"
+  },
+  "license": "MIT"
+}
