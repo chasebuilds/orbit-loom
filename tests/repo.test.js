@@ -29,3 +29,9 @@ test("fade is banked so the trail layer can reach zero alpha", () => {
   assert.match(app, /fadeAcc >= 2 \/ 255/);
   assert.doesNotMatch(app, /aria-live/);
 });
+
+test("held toggle keys do not auto-repeat and shortcuts ignore caps lock", () => {
+  const app = fs.readFileSync(path.join(root, "docs", "js", "app.js"), "utf8");
+  assert.match(app, /if \(e\.repeat && k !== "p" && k !== "Enter"\)/);
+  assert.match(app, /e\.key\.toLowerCase\(\)/);
+});

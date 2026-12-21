@@ -235,8 +235,11 @@ setInterval(updateCount, 500);
 
 addEventListener("keydown", (e) => {
   if (e.target.closest("input,button") || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === " ") { e.preventDefault(); $("pause").click(); }
-  else if (e.key === "p" || e.key === "Enter") {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  // Holding a toggle key must not flicker it; holding P keeps adding planets on purpose.
+  if (e.repeat && k !== "p" && k !== "Enter") { if (k === " ") e.preventDefault(); return; }
+  if (k === " ") { e.preventDefault(); $("pause").click(); }
+  else if (k === "p" || k === "Enter") {
     const s = st.world.stars[Math.floor(Math.random() * st.world.stars.length)];
     if (!s) return;
     const a = Math.random() * Math.PI * 2, r = 90 + Math.random() * 160;
@@ -244,8 +247,8 @@ addEventListener("keydown", (e) => {
     spawn(wx, wy, ...dropInOrbit(wx, wy));
     st.preset = null; syncPresetUI(); updateCount(); writeHash();
   }
-  else if (e.key === "s") { st.tool = st.tool === "star" ? "fling" : "star"; syncToolUI(); }
-  else if (/^[1-5]$/.test(e.key)) loadPreset(Object.keys(PRESETS)[+e.key - 1]);
+  else if (k === "s") { st.tool = st.tool === "star" ? "fling" : "star"; syncToolUI(); }
+  else if (/^[1-5]$/.test(k)) loadPreset(Object.keys(PRESETS)[+k - 1]);
 });
 addEventListener("hashchange", () => { if (location.hash !== st.selfHash) { readHash(); applyTheme(); } });
 // Phones fire resize when the address bar slides; only clear trails on a real size change.
