@@ -42,3 +42,9 @@ test("theme button names the theme it switches to", () => {
   assert.match(html, /id="theme" aria-label="Switch to light theme"/);
   assert.match(app, /setAttribute\("aria-label", `Switch to \$\{next\.toLowerCase\(\)\} theme`\)/);
 });
+
+test("C clears the sky like the Clear button and the README says so", () => {
+  const app = fs.readFileSync(path.join(root, "docs/js/app.js"), "utf8");
+  assert.match(app, /k === "c"\) \$\("clear"\)\.click\(\)/);
+  assert.match(fs.readFileSync(path.join(root, "README.md"), "utf8"), /`C` clears the sky/);
+});
