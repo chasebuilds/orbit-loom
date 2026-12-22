@@ -35,3 +35,10 @@ test("held toggle keys do not auto-repeat and shortcuts ignore caps lock", () =>
   assert.match(app, /if \(e\.repeat && k !== "p" && k !== "Enter"\)/);
   assert.match(app, /e\.key\.toLowerCase\(\)/);
 });
+
+test("theme button names the theme it switches to", () => {
+  const html = fs.readFileSync(new URL("../docs/index.html", import.meta.url), "utf8");
+  const app = fs.readFileSync(new URL("../docs/js/app.js", import.meta.url), "utf8");
+  assert.match(html, /id="theme" aria-label="Switch to light theme"/);
+  assert.match(app, /setAttribute\("aria-label", `Switch to \$\{next\.toLowerCase\(\)\} theme`\)/);
+});

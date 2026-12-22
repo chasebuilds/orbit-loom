@@ -209,7 +209,7 @@ function updateCount() {
 }
 function applyTheme() {
   document.documentElement.dataset.theme = st.light ? "light" : "dark";
-  $("theme").textContent = st.light ? "Dark" : "Light";
+  themeLabel();
   paintSky(); clearLoom();
 }
 
@@ -222,6 +222,7 @@ for (const [k, p] of Object.entries(PRESETS)) {
 for (const b of $("tools").children) b.onclick = () => { st.tool = b.dataset.t; syncToolUI(); };
 $("pause").onclick = () => { st.paused = !st.paused; $("pause").textContent = st.paused ? "Play" : "Pause"; $("pause").setAttribute("aria-pressed", String(st.paused)); };
 $("clear").onclick = () => { load(addStar(makeWorld(), 0, 0, 1.2)); writeHash(); };
+function themeLabel() { const next = st.light ? "Dark" : "Light"; $("theme").textContent = next; $("theme").setAttribute("aria-label", `Switch to ${next.toLowerCase()} theme`); }
 $("theme").onclick = () => { st.light = !st.light; st.themeSet = true; applyTheme(); writeHash(); };
 $("share").onclick = async () => {
   writeHash();
@@ -257,6 +258,6 @@ addEventListener("resize", () => { if (Math.abs(innerWidth - st.W) > 2 || Math.a
 readHash();
 syncToolUI();
 document.documentElement.dataset.theme = st.light ? "light" : "dark";
-$("theme").textContent = st.light ? "Dark" : "Light";
+themeLabel();
 resize();
 requestAnimationFrame(frame);
