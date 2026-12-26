@@ -249,6 +249,7 @@ addEventListener("keydown", (e) => {
     st.preset = null; syncPresetUI(); updateCount(); writeHash();
   }
   else if (k === "c") $("clear").click();
+  else if (k === "t") $("theme").click();
   else if (k === "s") { st.tool = st.tool === "star" ? "fling" : "star"; syncToolUI(); }
   else if (/^[1-5]$/.test(k)) loadPreset(Object.keys(PRESETS)[+k - 1]);
 });

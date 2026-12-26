@@ -48,3 +48,9 @@ test("C clears the sky like the Clear button and the README says so", () => {
   assert.match(app, /k === "c"\) \$\("clear"\)\.click\(\)/);
   assert.match(fs.readFileSync(path.join(root, "README.md"), "utf8"), /`C` clears the sky/);
 });
+
+test("T flips the theme like the Light/Dark button and the README says so", () => {
+  const app = fs.readFileSync(path.join(root, "docs/js/app.js"), "utf8");
+  assert.match(app, /k === "t"\) \$\("theme"\)\.click\(\)/);
+  assert.match(fs.readFileSync(path.join(root, "README.md"), "utf8"), /`T` flips light and dark/);
+});
