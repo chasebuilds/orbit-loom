@@ -1,5 +1,5 @@
 import { makeWorld, addStar, addBody, step, accel, encode, decode, MAX_BODIES } from "./physics.js";
-import { PRESETS, DEFAULT_PRESET } from "./presets.js";
+import { PRESETS, DEFAULT_PRESET, cyclePreset } from "./presets.js";
 
 const $ = (id) => document.getElementById(id);
 const sky = $("sky"), loom = $("loom"), fx = $("fx");
@@ -252,6 +252,7 @@ addEventListener("keydown", (e) => {
   else if (k === "t") $("theme").click();
   else if (k === "s") { st.tool = st.tool === "star" ? "fling" : "star"; syncToolUI(); }
   else if (/^[1-5]$/.test(k)) loadPreset(Object.keys(PRESETS)[+k - 1]);
+  else if (k === "[" || k === "]") loadPreset(cyclePreset(st.preset, k === "]" ? 1 : -1));
 });
 addEventListener("hashchange", () => { if (location.hash !== st.selfHash) { readHash(); applyTheme(); } });
 // Phones fire resize when the address bar slides; only clear trails on a real size change.

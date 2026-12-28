@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PRESETS, DEFAULT_PRESET } from "../docs/js/presets.js";
+import { PRESETS, DEFAULT_PRESET, cyclePreset } from "../docs/js/presets.js";
 import { step, encode, decode } from "../docs/js/physics.js";
 
 test("default preset exists", () => assert.ok(PRESETS[DEFAULT_PRESET]));
@@ -26,4 +26,13 @@ test("builds are fresh worlds, not shared state", () => {
   const a = PRESETS.rosette.build(), b = PRESETS.rosette.build();
   a.bodies[0].x = 9999;
   assert.notEqual(b.bodies[0].x, 9999);
+});
+
+test("cyclePreset wraps both ways and starts at the ends from a custom scene", () => {
+  const keys = Object.keys(PRESETS);
+  assert.equal(cyclePreset(keys[0], 1), keys[1]);
+  assert.equal(cyclePreset(keys.at(-1), 1), keys[0]);
+  assert.equal(cyclePreset(keys[0], -1), keys.at(-1));
+  assert.equal(cyclePreset(null, 1), keys[0]);
+  assert.equal(cyclePreset(null, -1), keys.at(-1));
 });

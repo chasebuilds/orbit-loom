@@ -58,3 +58,10 @@ export const PRESETS = {
 };
 
 export const DEFAULT_PRESET = "rosette";
+
+// Next/previous preset key, wrapping. From a custom scene (cur null) it starts at the ends.
+export function cyclePreset(cur, dir) {
+  const keys = Object.keys(PRESETS), i = keys.indexOf(cur);
+  if (i < 0) return keys[dir > 0 ? 0 : keys.length - 1];
+  return keys[(i + dir + keys.length) % keys.length];
+}

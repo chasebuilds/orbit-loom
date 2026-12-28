@@ -13,7 +13,7 @@ Orbit Loom is a small gravity toy that runs in the browser. Each planet leaves a
 - **Fling:** press anywhere, pull back like a slingshot, and let go. A dotted line shows where the planet will go before you release.
 - **Tap:** a quick tap drops a planet into a near-circular orbit at that spot.
 - **Star tool:** switch to Star and tap to add a star (up to 8; it lands where you let go). Orbits around two or three stars get tangled fast.
-- **Presets:** Rosette, Binary, Lace, Trio and Comets. Keys `1` to `5` switch between them.
+- **Presets:** Rosette, Binary, Lace, Trio and Comets. Keys `1` to `5` switch between them; `[` and `]` step to the previous or next one.
 - **Trails and Speed:** the sliders set how long trails last and how fast time runs.
 - **Share:** copies a link that rebuilds your exact system. Presets get a short `#p=lace` link.
 - From the keyboard: `P` or Enter adds a planet in orbit around a star, Space pauses, `C` clears the sky, `S` toggles the Star tool, `T` flips light and dark (same as the Light/Dark button); once you pick one, share links carry it (`&light` or `&dark`), otherwise the viewer's system setting wins.
