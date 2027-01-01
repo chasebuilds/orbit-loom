@@ -64,6 +64,26 @@ export function circularSpeed(r, m = 1) {
   return Math.sqrt((m * 9000 * r * r) / (r2 * Math.sqrt(r2)));
 }
 
+// How many planets one gesture launches. 1 is off.
+export const MIRRORS = [1, 3, 4, 6, 8];
+
+// Centre of mass of the stars, the point a mirrored launch turns around.
+export function centre(w) {
+  const m = w.stars.reduce((a, s) => a + s.m, 0);
+  if (!m) return [0, 0];
+  return [w.stars.reduce((a, s) => a + s.x * s.m, 0) / m, w.stars.reduce((a, s) => a + s.y * s.m, 0) / m];
+}
+
+// One launch turned n times around the centre. The first copy is the launch itself, untouched.
+export function mirrored(w, x, y, vx, vy, n) {
+  const [cx, cy] = centre(w), out = [{ x, y, vx, vy }];
+  for (let i = 1; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), dx = x - cx, dy = y - cy;
+    out.push({ x: cx + dx * c - dy * s, y: cy + dx * s + dy * c, vx: vx * c - vy * s, vy: vx * s + vy * c });
+  }
+  return out;
+}
+
 // Share links: compact, versioned, round-trippable.
 const r1 = (v) => Math.round(v * 10) / 10;
 export function encode(w) {

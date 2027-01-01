@@ -1,4 +1,4 @@
-import { makeWorld, addStar, addBody, step, accel, encode, decode, MAX_BODIES } from "./physics.js";
+import { makeWorld, addStar, addBody, step, accel, encode, decode, mirrored, MIRRORS, MAX_BODIES } from "./physics.js";
 import { PRESETS, DEFAULT_PRESET, cyclePreset } from "./presets.js";
 
 const $ = (id) => document.getElementById(id);
@@ -7,7 +7,7 @@ const sctx = sky.getContext("2d"), lctx = loom.getContext("2d"), fctx = fx.getCo
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const st = {
-  world: null, preset: DEFAULT_PRESET, tool: "fling", paused: false,
+  world: null, preset: DEFAULT_PRESET, tool: "fling", mirror: 1, paused: false,
   fade: 0.0045, themeSet: false, fadeAcc: 0, selfHash: "", speed: 1, hue: 190, drag: null, dpr: 1, W: 0, H: 0, scale: 1,
   light: matchMedia("(prefers-color-scheme: light)").matches,
 };
@@ -55,7 +55,8 @@ function loadPreset(key) { load(PRESETS[key].build(), key); writeHash(); }
 
 function writeHash() {
   const theme = st.themeSet ? (st.light ? "&light" : "&dark") : "";
-  st.selfHash = "#" + (st.preset ? "p=" + st.preset : "w=" + encodeURIComponent(encode(st.world))) + theme;
+  const mirror = st.mirror > 1 ? "&m=" + st.mirror : "";
+  st.selfHash = "#" + (st.preset ? "p=" + st.preset : "w=" + encodeURIComponent(encode(st.world))) + mirror + theme;
   history.replaceState(null, "", st.selfHash);
 }
 
@@ -63,6 +64,8 @@ function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.has("light")) { st.light = true; st.themeSet = true; }
   if (h.has("dark")) { st.light = false; st.themeSet = true; }
+  st.mirror = MIRRORS.includes(+h.get("m")) ? +h.get("m") : 1;
+  syncMirrorUI();
   if (h.get("p") && PRESETS[h.get("p")]) return loadPreset(h.get("p"));
   const w = h.get("w") && decode(h.get("w"));
   if (w) return load(w);
@@ -125,16 +128,23 @@ function drawAim() {
   fctx.strokeStyle = col(st.hue, 0.8); fctx.lineWidth = 1.5; fctx.setLineDash([2, 5]);
   fctx.beginPath(); fctx.moveTo(x0, y0); fctx.lineTo(x1, y1); fctx.stroke(); fctx.setLineDash([]);
   const [wx, wy] = toWorld(x0, y0);
-  const ghost = { stars: st.world.stars, bodies: [{ x: wx, y: wy, vx, vy, alive: true, age: 0 }], t: 0 };
-  fctx.fillStyle = col(st.hue, 0.9);
-  for (let i = 0; i < 160 && ghost.bodies[0].alive; i++) {
+  const copies = mirrored(st.world, wx, wy, vx, vy, st.mirror);
+  const ghost = { stars: st.world.stars, bodies: copies.map((c) => ({ ...c, alive: true, age: 0 })), t: 0 };
+  for (let i = 0; i < 160 && ghost.bodies.some((b) => b.alive); i++) {
     for (let k = 0; k < 3; k++) step(ghost, 0.35);
     if (i % 2) continue;
-    const [px, py] = toScreen(ghost.bodies[0].x, ghost.bodies[0].y);
-    fctx.globalAlpha = 1 - i / 170; fctx.beginPath(); fctx.arc(px, py, 1.6, 0, 7); fctx.fill();
+    ghost.bodies.forEach((b, j) => {
+      if (!b.alive) return;
+      const [px, py] = toScreen(b.x, b.y);
+      fctx.fillStyle = col(copyHue(j), 0.9);
+      fctx.globalAlpha = (1 - i / 170) * (j ? 0.55 : 1); fctx.beginPath(); fctx.arc(px, py, j ? 1.2 : 1.6, 0, 7); fctx.fill();
+    });
   }
   fctx.globalAlpha = 1;
-  fctx.fillStyle = col(st.hue, 1); fctx.beginPath(); fctx.arc(x0, y0, 5, 0, 7); fctx.fill();
+  copies.forEach((c, j) => {
+    const [px, py] = toScreen(c.x, c.y);
+    fctx.fillStyle = col(copyHue(j), 1); fctx.beginPath(); fctx.arc(px, py, j ? 3.5 : 5, 0, 7); fctx.fill();
+  });
 }
 
 function launchVelocity() {
@@ -171,11 +181,16 @@ function dropInOrbit(wx, wy) {
   const v = Math.sqrt(a * (Number.isFinite(near) ? near : 1));
   return [(-ay / a) * v, (ax / a) * v];
 }
+// Mirrored copies share a family of colours instead of one flat hue.
+const copyHue = (i) => (st.hue + i * 9) % 360;
 function spawn(wx, wy, vx, vy) {
+  mirrored(st.world, wx, wy, vx, vy, st.mirror).forEach((c, i) => spawnOne(c, copyHue(i)));
+  st.hue = (st.hue + 23) % 360;
+}
+function spawnOne({ x, y, vx, vy }, hue) {
   if (st.world.bodies.length >= MAX_BODIES) st.world.bodies = st.world.bodies.filter((b) => b.alive);
   if (st.world.bodies.length >= MAX_BODIES) st.world.bodies.shift(); // oldest makes room
-  addBody(st.world, wx, wy, vx, vy, st.hue);
-  st.hue = (st.hue + 23) % 360;
+  addBody(st.world, x, y, vx, vy, hue);
 }
 const release = (e) => {
   if (!st.drag || (e && e.pointerId !== st.drag.id)) return;
@@ -203,6 +218,12 @@ function syncPresetUI() {
 function syncToolUI() {
   for (const b of $("tools").children) { const on = b.dataset.t === st.tool; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
 }
+function syncMirrorUI() {
+  const on = st.mirror > 1, b = $("mirror");
+  b.textContent = on ? `Mirror ×${st.mirror}` : "Mirror";
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-label", on ? `Mirror: each launch makes ${st.mirror} planets` : "Mirror: off");
+}
 function updateCount() {
   const n = st.world.bodies.filter((b) => b.alive).length;
   $("count").textContent = `${n} planet${n === 1 ? "" : "s"} · ${st.world.stars.length} star${st.world.stars.length === 1 ? "" : "s"}`;
@@ -220,6 +241,7 @@ for (const [k, p] of Object.entries(PRESETS)) {
   $("presets").append(b);
 }
 for (const b of $("tools").children) b.onclick = () => { st.tool = b.dataset.t; syncToolUI(); };
+$("mirror").onclick = () => { st.mirror = MIRRORS[(MIRRORS.indexOf(st.mirror) + 1) % MIRRORS.length]; syncMirrorUI(); writeHash(); };
 $("pause").onclick = () => { st.paused = !st.paused; $("pause").textContent = st.paused ? "Play" : "Pause"; $("pause").setAttribute("aria-pressed", String(st.paused)); };
 $("clear").onclick = () => { load(addStar(makeWorld(), 0, 0, 1.2)); writeHash(); };
 function themeLabel() { const next = st.light ? "Dark" : "Light"; $("theme").textContent = next; $("theme").setAttribute("aria-label", `Switch to ${next.toLowerCase()} theme`); }
@@ -249,6 +271,7 @@ addEventListener("keydown", (e) => {
     st.preset = null; syncPresetUI(); updateCount(); writeHash();
   }
   else if (k === "c") $("clear").click();
+  else if (k === "m") $("mirror").click();
   else if (k === "t") $("theme").click();
   else if (k === "s") { st.tool = st.tool === "star" ? "fling" : "star"; syncToolUI(); }
   else if (/^[1-5]$/.test(k)) loadPreset(Object.keys(PRESETS)[+k - 1]);
